@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AntriCukur - Booking Barbershop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script>
+        (function initThemeEarly() {
+            try {
+                const saved = localStorage.getItem('antricukur-theme');
+                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                const theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+            } catch {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
+    <style>
+        /* ---------- Theme Variables (Heritage Barbershop) ---------- */
+        :root,
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --color-bg: #14110f;
+            --color-bg-glow-1: rgba(212, 163, 89, 0.13);
+            --color-bg-glow-2: rgba(196, 69, 54, 0.08);
+            --color-surface: #1f1a16;
+            --color-surface-elevated: #29221d;
+            --color-input-bg: #15110f;
+            --color-border: #362d26;
+            --color-border-strong: #4e4137;
+            --color-text: #f4eadb;
+            --color-muted: #a89b8d;
+            --color-accent: #d4a359;
+            --color-accent-hover: #e3b772;
+            --color-accent-contrast: #16110d;
+            --color-accent-soft: rgba(212, 163, 89, 0.16);
+            --color-danger: #d45b4d;
+            --color-danger-soft: rgba(196, 69, 54, 0.18);
+            --color-success: #58b384;
+            --color-success-soft: rgba(78, 159, 118, 0.18);
+            --color-header-bg: rgba(20, 17, 15, 0.82);
+            --color-toast-bg: #f4eadb;
+            --color-toast-text: #1a1410;
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            --shadow-hover: 0 12px 26px rgba(0, 0, 0, 0.34);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        [data-theme="light"] {
+            color-scheme: light;
+            --color-bg: #f5efe4;
+            --color-bg-glow-1: rgba(200, 146, 63, 0.18);
+            --color-bg-glow-2: rgba(181, 56, 42, 0.07);
+            --color-surface: #fffdf9;
+            --color-surface-elevated: #efe6d7;
+            --color-input-bg: #fcf9f3;
+            --color-border: #e4d8c7;
+            --color-border-strong: #cbb89f;
+            --color-text: #231a14;
+            --color-muted: #6e5f52;
+            --color-accent: #9f6a20;
+            --color-accent-hover: #865716;
+            --color-accent-contrast: #fffdf9;
+            --color-accent-soft: rgba(159, 106, 32, 0.13);
+            --color-danger: #b5382a;
+            --color-danger-soft: rgba(181, 56, 42, 0.12);
+            --color-success: #2a7b53;
+            --color-success-soft: rgba(42, 123, 83, 0.13);
+            --color-header-bg: rgba(245, 239, 228, 0.86);
+            --color-toast-bg: #231a14;
+            --color-toast-text: #fffdf9;
+            --shadow-card: 0 10px 28px rgba(45, 31, 18, 0.07), 0 1px 2px rgba(45, 31, 18, 0.04);
+            --shadow-hover: 0 14px 30px rgba(45, 31, 18, 0.11);
+        }
+
+        /* ---------- Base & Typography ---------- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--color-bg);
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -10%, var(--color-bg-glow-1), transparent 70%),
+                radial-gradient(circle 420px at 95% 95%, var(--color-bg-glow-2), transparent 70%);
+            background-attachment: fixed;
+            color: var(--color-text);
+            font: 15.5px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: repeating-linear-gradient(-55deg,
+                    #c44536 0 14px,
+                    #efe6d2 14px 24px,
+                    #2f5d8a 24px 38px,
+                    #d4a359 38px 48px);
+            z-index: 30;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: "Oswald", Impact, sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--color-text);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 2.6rem);
+            line-height: 1.08;
+            margin: 0.35em 0 0.45em;
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin: 0.15em 0 0.55em;
+        }
+
+        h3 {
+            font-size: 1.12rem;
+            color: var(--color-accent);
+            margin: 1.4em 0 0.55em;
+        }
+
+        .muted {
+            color: var(--color-muted);
+        }
+
+        .is-inactive {
+            text-decoration: line-through;
+            color: var(--color-muted);
+        }
+
+        /* ---------- Header & Theme Toggle ---------- */
+        header {
+            position: sticky;
+            top: 3px;
+            z-index: 20;
+            padding: 12px 18px;
+            background: var(--color-header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--color-border);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--color-text);
+            transition: transform 0.22s var(--ease-smooth);
+        }
+
+        .brand-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .brand-link svg {
+            height: 36px;
+            display: block;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            font: 600 13px "Plus Jakarta Sans", system-ui, sans-serif;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s var(--ease-smooth), border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--color-accent);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.96);
+        }
+
+        .theme-toggle svg {
+            width: 16px;
+            height: 16px;
+            color: var(--color-accent);
+            transition: transform 0.35s var(--ease-smooth);
+        }
+
+        .theme-toggle:hover svg {
+            transform: rotate(18deg);
+        }
+
+        /* ---------- Layout & Motion ---------- */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px 18px 68px;
+            animation: fadeSlideUp 0.34s var(--ease-smooth) both;
+        }
+
+        #tab-content {
+            animation: fadeSlideUp 0.26s var(--ease-smooth) both;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            margin-bottom: 10px;
+            border-radius: 999px;
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-border);
+            color: var(--color-accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-accent);
+            box-shadow: 0 0 0 0 var(--color-accent);
+            animation: pulseDot 2.2s infinite;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .row label {
+            flex: 1;
+            margin: 0;
+        }
+
+        .row .date-input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .row .checkbox-label {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-border);
+            background: var(--color-input-bg);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .row .checkbox-label:has(input:checked) {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft);
+            color: var(--color-text);
+        }
+
+        /* ---------- Cards & Items ---------- */
+        .card,
+        .item-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin: 12px 0;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s var(--ease-smooth), border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.3s ease;
+        }
+
+        .item-card:hover {
+            border-color: var(--color-border-strong);
+        }
+
+        .item-card.batal {
+            opacity: 0.62;
+        }
+
+        .item-card.selesai {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .item-card.menunggu {
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .link-box {
+            display: block;
+            margin-top: 6px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--color-input-bg);
+            border: 1px dashed var(--color-border-strong);
+            color: var(--color-accent);
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            word-break: break-all;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.18s var(--ease-smooth);
+        }
+
+        .link-box:hover {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft);
+            color: var(--color-accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .link-box:active {
+            transform: scale(0.99);
+        }
+
+        /* ---------- Status & Step Badges ---------- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: capitalize;
+            background: var(--color-surface-elevated);
+            color: var(--color-muted);
+        }
+
+        .badge.menunggu {
+            background: var(--color-accent-soft);
+            color: var(--color-accent);
+        }
+
+        .badge.selesai {
+            background: var(--color-success-soft);
+            color: var(--color-success);
+        }
+
+        .badge.batal {
+            background: var(--color-danger-soft);
+            color: var(--color-danger);
+        }
+
+        .step-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 1.5em 0 0.65em;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent);
+            color: var(--color-accent);
+            font: 700 0.82rem "Plus Jakarta Sans", system-ui, sans-serif;
+            flex-shrink: 0;
+        }
+
+        /* ---------- Forms & Buttons ---------- */
+        label {
+            display: block;
+            margin: 12px 0;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--color-muted);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px 13px;
+            margin-top: 5px;
+            background: var(--color-input-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+        }
+
+        input:hover,
+        select:hover {
+            border-color: var(--color-border-strong);
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px var(--color-accent-soft);
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin: 0 4px 0 0;
+            accent-color: var(--color-accent);
+        }
+
+        .password-field {
+            position: relative;
+            margin-top: 5px;
+        }
+
+        .password-field input {
+            margin-top: 0;
+            padding-right: 44px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            background: none;
+            border: 0;
+            padding: 6px;
+            color: var(--color-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none;
+        }
+
+        .password-toggle:hover {
+            color: var(--color-text);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        button,
+        .btn {
+            padding: 11px 18px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            background: var(--color-accent);
+            color: var(--color-accent-contrast);
+            font: 600 14.5px "Plus Jakarta Sans", system-ui, sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.18s var(--ease-smooth), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+
+        button:hover:not(:disabled):not(.password-toggle):not(.theme-toggle),
+        .btn:hover {
+            background: var(--color-accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px var(--color-accent-soft);
+        }
+
+        button:active:not(:disabled):not(.password-toggle):not(.theme-toggle),
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        button.ghost:hover:not(:disabled) {
+            background: var(--color-surface-elevated);
+            border-color: var(--color-border-strong);
+            box-shadow: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Tabs & Booking Controls ---------- */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin: 18px 0 14px;
+            padding: 5px;
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            overflow-x: auto;
+        }
+
+        .tabs button {
+            flex: 1;
+            white-space: nowrap;
+            padding: 9px 14px;
+            background: transparent;
+            color: var(--color-muted);
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+        }
+
+        .tabs button:hover:not(.is-active) {
+            color: var(--color-text);
+            background: var(--color-surface-elevated);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tabs button.is-active {
+            background: var(--color-accent);
+            color: var(--color-accent-contrast);
+            box-shadow: 0 4px 12px var(--color-accent-soft);
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            margin: 8px 0;
+            box-shadow: var(--shadow-card);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--color-surface-elevated);
+            border-color: var(--color-border-strong);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .option-btn.is-active {
+            background: var(--color-accent-soft);
+            border-color: var(--color-accent);
+            box-shadow: inset 4px 0 0 var(--color-accent), 0 0 0 2px var(--color-accent-soft);
+        }
+
+        .slots {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .slots button {
+            padding: 10px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .slots button.is-active {
+            background: var(--color-accent);
+            color: var(--color-accent-contrast);
+            border-color: var(--color-accent);
+            box-shadow: 0 6px 14px var(--color-accent-soft);
+            transform: translateY(-1px);
+        }
+
+        /* ---------- Toast Notification ---------- */
+        #toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translate(-50%, 16px) scale(0.96);
+            opacity: 0;
+            pointer-events: none;
+            background: var(--color-toast-bg);
+            color: var(--color-toast-text);
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            max-width: 90%;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            z-index: 40;
+            transition: opacity 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+        }
+
+        #toast.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* ---------- Keyframes & Reduced Motion ---------- */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 var(--color-accent-soft);
+                opacity: 1;
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px transparent;
+                opacity: 0.7;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script>
+        /* =====================================================================
+           1. Konfigurasi & Konstanta
+        ===================================================================== */
+
+        // ISI DUA BARIS INI (Supabase > Project Settings > API)
+        const SUPABASE_URL = 'https://mkwlunmtkpzouxfgnrym.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_4Nblxm0Jjl6NgEuMtyxoTg_dZLVDfxv';
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const MS_PER_MINUTE = 60 * 1000;
+        const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+        const MS_PER_DAY = 24 * MS_PER_HOUR;
+        const SLOT_INTERVAL_MS = 30 * MS_PER_MINUTE;
+
+        const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        const ADMIN_TABS = [
+            ['jadwal', 'Jadwal'],
+            ['layanan', 'Layanan'],
+            ['kapster', 'Kapster'],
+            ['atur', 'Pengaturan'],
+        ];
+
+        const DEFAULT_SERVICES = [
+            { name: 'Potong rambut', price: 35000, mins: 30 },
+            { name: 'Cukur jenggot', price: 20000, mins: 20 },
+            { name: 'Creambath', price: 60000, mins: 45 },
+            { name: 'Cat rambut', price: 120000, mins: 90 },
+        ];
+
+        const BRAND_LOGO_SVG = `
+            <svg viewBox="0 0 230 56" role="img" aria-label="AntriCukur">
+                <defs>
+                    <clipPath id="pole-clip">
+                        <rect x="3" y="3" width="22" height="50" rx="11" />
+                    </clipPath>
+                </defs>
+                <g clip-path="url(#pole-clip)">
+                    <rect x="3" y="3" width="22" height="50" fill="#f4eadb" />
+                    <path d="M-4 14L32-4V4L-4 22Z M-4 50L32 32V40L-4 58Z" fill="#c44536" />
+                    <path d="M-4 32L32 14V22L-4 40Z M-4 68L32 50V58L-4 76Z" fill="#2f5d8a" />
+                </g>
+                <rect x="3" y="3" width="22" height="50" rx="11" fill="none" stroke="var(--color-accent)" stroke-width="2.5" />
+                <text x="38" y="40" font-family="Oswald,Impact,sans-serif" font-size="36" font-weight="600" letter-spacing="1" fill="var(--color-text)">
+                    Antri<tspan fill="var(--color-accent)">Cukur</tspan>
+                </text>
+            </svg>
+        `;
+
+        const SUN_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+        `;
+
+        const MOON_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+        `;
+
+        const EYE_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+        `;
+
+        const EYE_OFF_ICON_SVG = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83" />
+                <path d="M9.88 5.09A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.32 4.32" />
+                <path d="M6.61 6.61A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.9 10.9 0 0 0 4.12-.81" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+        `;
+
+        /* =====================================================================
+           2. Utilitas & Helper
+        ===================================================================== */
+
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => root.querySelectorAll(selector);
+        const appRoot = $('#app');
+
+        let toastTimer = null;
+
+        function escapeHtml(value) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            };
+            return String(value ?? '').replace(/[&<>"']/g, char => map[char]);
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp' + Number(amount).toLocaleString('id-ID');
+        }
+
+        function padTwo(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        function toDateKey(date) {
+            return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
+        }
+
+        function parseDateKey(dateStr) {
+            return new Date(`${dateStr}T00:00:00`);
+        }
+
+        function shiftDateKey(dateStr, deltaDays) {
+            const date = parseDateKey(dateStr);
+            date.setDate(date.getDate() + deltaDays);
+            return toDateKey(date);
+        }
+
+        function formatTime(date) {
+            return `${padTwo(date.getHours())}.${padTwo(date.getMinutes())}`;
+        }
+
+        function formatFullDate(date) {
+            return date.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+            });
+        }
+
+        function getCurrentTheme() {
+            return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            try {
+                localStorage.setItem('antricukur-theme', theme);
+            } catch {
+                // Abaikan jika penyimpanan lokal dibatasi browser
+            }
+            updateThemeToggleButton();
+        }
+
+        function updateThemeToggleButton() {
+            const btn = $('#btn-theme-toggle');
+            if (!btn) {
+                return;
+            }
+            const isLight = getCurrentTheme() === 'light';
+            btn.innerHTML = `${isLight ? MOON_ICON_SVG : SUN_ICON_SVG}<span>${isLight ? 'Gelap' : 'Terang'}</span>`;
+            btn.setAttribute('aria-label', isLight ? 'Ubah ke mode gelap' : 'Ubah ke mode terang');
+            btn.setAttribute('aria-pressed', String(isLight));
+        }
+
+        function showToast(message) {
+            const toastEl = $('#toast');
+            toastEl.textContent = message;
+            toastEl.classList.add('is-visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('is-visible');
+            }, 3500);
+        }
+
+        function buildWhatsAppUrl(phone, text) {
+            const normalized = String(phone || '')
+                .replace(/\D/g, '')
+                .replace(/^0/, '62');
+            return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
+        }
+
+        function renderPage(contentHtml) {
+            const scrollPos = window.scrollY;
+            appRoot.innerHTML = `
+                <header>
+                    <div class="header-inner">
+                        <a class="brand-link" href="#/" aria-label="Beranda">${BRAND_LOGO_SVG}</a>
+                        <button type="button" id="btn-theme-toggle" class="theme-toggle"></button>
+                    </div>
+                </header>
+                <main class="container">${contentHtml}</main>
+            `;
+            updateThemeToggleButton();
+            $('#btn-theme-toggle').onclick = () => {
+                const nextTheme = getCurrentTheme() === 'light' ? 'dark' : 'light';
+                applyTheme(nextTheme);
+            };
+            window.scrollTo(0, scrollPos);
+        }
+
+        /* =====================================================================
+           3. Router
+        ===================================================================== */
+
+        function handleRoute() {
+            const hash = location.hash;
+            const customerMatch = hash.match(/^#\/(b|c)\/(.+)$/);
+
+            if (customerMatch) {
+                const [, mode, param] = customerMatch;
+                return mode === 'b'
+                    ? renderBookingPage(param)
+                    : renderBookingStatusPage(param);
+            }
+
+            if (hash === '#/admin') {
+                return renderAdmin();
+            }
+
+            renderHome();
+        }
+
+        window.addEventListener('hashchange', handleRoute);
+        handleRoute();
+
+        /* =====================================================================
+           4. Beranda & Autentikasi Pemilik
+        ===================================================================== */
+
+        function renderHome() {
+            supabaseClient.auth.getSession().then(({ data }) => {
+                const isOnHome = !location.hash || location.hash === '#/';
+                if (data?.session && isOnHome) {
+                    location.hash = '#/admin';
+                }
+            });
+
+            renderPage(`
+                <span class="hero-eyebrow">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    Booking Barbershop Online
+                </span>
+                <h1>Jadwal barbershop rapi. Tanpa bentrok.</h1>
+                <p class="muted">
+                    Satu link booking untuk barbershop Anda. Pelanggan memilih jam kosong sendiri,
+                    Anda melihat semua jadwal di satu halaman.
+                </p>
+                <div class="card">
+                    <h2>Masuk atau daftar sebagai pemilik</h2>
+                    <label>
+                        Email
+                        <input id="login-email" type="email" autocomplete="email">
+                    </label>
+                    <label>
+                        Password (minimal 6 karakter)
+                        <div class="password-field">
+                            <input id="login-password" type="password" autocomplete="current-password">
+                            <button
+                                type="button"
+                                id="btn-toggle-password"
+                                class="password-toggle"
+                                aria-label="Tampilkan password"
+                                aria-pressed="false"
+                            >
+                                ${EYE_ICON_SVG}
+                            </button>
+                        </div>
+                    </label>
+                    <div class="row">
+                        <button id="btn-login">Masuk</button>
+                        <button id="btn-signup" class="ghost">Daftar</button>
+                    </div>
+                </div>
+            `);
+
+            const passwordInput = $('#login-password');
+            const togglePasswordBtn = $('#btn-toggle-password');
+            const loginBtn = $('#btn-login');
+            const signupBtn = $('#btn-signup');
+
+            togglePasswordBtn.onclick = () => {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                togglePasswordBtn.innerHTML = isHidden ? EYE_OFF_ICON_SVG : EYE_ICON_SVG;
+                togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+                togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+            };
+
+            const authenticate = async authMethod => {
+                const email = $('#login-email').value.trim();
+                const password = passwordInput.value;
+
+                if (!email || !password) {
+                    return showToast('Isi email dan password terlebih dahulu.');
+                }
+
+                if (password.length < 6) {
+                    return showToast('Password minimal 6 karakter.');
+                }
+
+                loginBtn.disabled = true;
+                signupBtn.disabled = true;
+
+                const { data, error } = await supabaseClient.auth[authMethod]({ email, password });
+
+                loginBtn.disabled = false;
+                signupBtn.disabled = false;
+
+                if (error) {
+                    return showToast(error.message);
+                }
+
+                if (!data.session) {
+                    return showToast('Akun dibuat, namun konfirmasi email masih aktif di Supabase. Matikan "Confirm email" di Supabase Dashboard atau cek email Anda.');
+                }
+
+                if (authMethod === 'signUp') {
+                    showToast('Pendaftaran berhasil!');
+                }
+
+                if (location.hash === '#/admin') {
+                    handleRoute();
+                } else {
+                    location.hash = '#/admin';
+                }
+            };
+
+            loginBtn.onclick = () => authenticate('signInWithPassword');
+            signupBtn.onclick = () => authenticate('signUp');
+        }
+
+        /* =====================================================================
+           5. Dashboard Pemilik
+        ===================================================================== */
+
+        const adminState = {
+            shop: null,
+            activeTab: 'jadwal',
+            selectedDate: toDateKey(new Date()),
+        };
+
+        async function renderAdmin() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                location.hash = '#/';
+                return;
+            }
+
+            const { data: shop, error } = await supabaseClient
+                .from('shops')
+                .select('*')
+                .maybeSingle();
+
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+
+            if (!shop) {
+                return renderShopSetup();
+            }
+
+            adminState.shop = shop;
+            const bookingLink = new URL(`#/b/${encodeURIComponent(shop.slug)}`, location.href).href;
+
+            const tabsHtml = ADMIN_TABS.map(([key, label]) => `
+                <button data-tab="${key}" class="${key === adminState.activeTab ? 'is-active' : ''}">
+                    ${label}
+                </button>
+            `).join('');
+
+            renderPage(`
+                <h2 id="shop-name-heading">${escapeHtml(shop.name)}</h2>
+                <p class="muted">
+                    Link booking untuk pelanggan:
+                    <a id="booking-link" class="link-box" href="${escapeHtml(bookingLink)}" target="_blank" rel="noopener">
+                        ${escapeHtml(bookingLink)}
+                    </a>
+                </p>
+                <div class="row">
+                    <button class="ghost" id="btn-copy-link">Salin link</button>
+                    <button class="ghost" id="btn-logout">Keluar</button>
+                </div>
+                <div class="tabs">${tabsHtml}</div>
+                <div id="tab-content"></div>
+            `);
+
+            const tabContent = $('#tab-content');
+
+            $('#btn-copy-link').onclick = async () => {
+                try {
+                    await navigator.clipboard.writeText(bookingLink);
+                    showToast('Link disalin.');
+                } catch {
+                    showToast('Gagal menyalin link. Salin secara manual dari teks di atas.');
+                }
+            };
+
+            $('#btn-logout').onclick = async () => {
+                await supabaseClient.auth.signOut();
+                location.hash = '#/';
+            };
+
+            $$('.tabs button').forEach(btn => {
+                btn.onclick = () => {
+                    adminState.activeTab = btn.dataset.tab;
+                    renderAdmin();
+                };
+            });
+
+            const tabRenderers = {
+                jadwal: () => renderScheduleTab(tabContent),
+                layanan: () => renderCatalogTab(tabContent, 'services'),
+                kapster: () => renderCatalogTab(tabContent, 'barbers'),
+                atur: () => renderSettingsTab(tabContent),
+            };
+
+            tabRenderers[adminState.activeTab]();
+        }
+
+        function renderShopSetup() {
+            renderPage(`
+                <h2>Siapkan barbershop Anda</h2>
+                <div class="card">
+                    <label>
+                        Nama barbershop
+                        <input id="setup-name">
+                    </label>
+                    <label>
+                        Alamat link (huruf kecil, tanpa spasi)
+                        <input id="setup-slug" placeholder="captain-barbershop">
+                    </label>
+                    <label>
+                        Nomor WhatsApp
+                        <input id="setup-wa" inputmode="tel" placeholder="08123456789">
+                    </label>
+                    <button id="btn-setup-save">Simpan</button>
+                </div>
+                <p class="muted">
+                    Layanan dan satu kapster contoh akan dibuatkan otomatis. Anda bisa mengubahnya nanti.
+                </p>
+            `);
+
+            $('#btn-setup-save').onclick = async () => {
+                const name = $('#setup-name').value.trim();
+                const slug = $('#setup-slug').value
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, '');
+                const wa = $('#setup-wa').value.trim();
+
+                if (!name || !slug) {
+                    return showToast('Isi nama dan alamat link.');
+                }
+
+                const { data: createdShop, error } = await supabaseClient
+                    .from('shops')
+                    .insert({ name, slug, wa })
+                    .select()
+                    .single();
+
+                if (error) {
+                    const message = error.code === '23505'
+                        ? 'Alamat link sudah dipakai, pilih yang lain.'
+                        : error.message;
+                    return showToast(message);
+                }
+
+                const defaultServices = DEFAULT_SERVICES.map(svc => ({
+                    shop_id: createdShop.id,
+                    ...svc,
+                }));
+
+                const [servicesRes, barberRes] = await Promise.all([
+                    supabaseClient.from('services').insert(defaultServices),
+                    supabaseClient.from('barbers').insert({ shop_id: createdShop.id, name: 'Kapster 1' }),
+                ]);
+
+                if (servicesRes.error || barberRes.error) {
+                    showToast('Barbershop tersimpan, tetapi sebagian data awal gagal dibuat.');
+                }
+
+                renderAdmin();
+            };
+        }
+
+        async function renderScheduleTab(container) {
+            const { shop, selectedDate } = adminState;
+            const dayStart = parseDateKey(selectedDate);
+            const dayEnd = parseDateKey(shiftDateKey(selectedDate, 1));
+
+            const { data: bookings, error } = await supabaseClient
+                .from('bookings')
+                .select('*,barbers(name),services(name)')
+                .gte('start_at', dayStart.toISOString())
+                .lt('start_at', dayEnd.toISOString())
+                .order('start_at');
+
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+
+            const groupedByBarber = {};
+            (bookings || []).forEach(booking => {
+                const barberName = booking.barbers?.name || 'Kapster';
+                groupedByBarber[barberName] ??= [];
+                groupedByBarber[barberName].push(booking);
+            });
+
+            const listHtml = Object.keys(groupedByBarber).length
+                ? Object.entries(groupedByBarber)
+                    .map(([barberName, items]) => {
+                        const cardsHtml = items.map(item => {
+                            const startTime = new Date(item.start_at);
+                            const serviceName = item.services?.name || '-';
+                            const reminderText = `Halo ${item.cname}, mengingatkan jadwal ${serviceName} hari ini jam ${formatTime(startTime)} di ${shop.name}. Sampai jumpa!`;
+
+                            return `
+                                <div class="item-card ${escapeHtml(item.status)}">
+                                    <div class="item-head">
+                                        <div><b>${formatTime(startTime)}</b> · ${escapeHtml(item.cname)}</div>
+                                        <span class="badge ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+                                    </div>
+                                    <span class="muted">${escapeHtml(serviceName)}</span>
+                                    <div class="row">
+                                        <a class="btn" target="_blank" rel="noopener" href="${buildWhatsAppUrl(item.cwa, reminderText)}">WhatsApp</a>
+                                        <button data-status-update="${escapeHtml(item.id)}|selesai">Selesai</button>
+                                        <button class="ghost" data-status-update="${escapeHtml(item.id)}|batal">Batal</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        return `<h3>${escapeHtml(barberName)}</h3>${cardsHtml}`;
+                    })
+                    .join('')
+                : '<p class="muted">Belum ada booking di tanggal ini.</p>';
+
+            container.innerHTML = `
+                <div class="row">
+                    <button class="ghost" id="btn-prev-day" aria-label="Hari sebelumnya">&lt;</button>
+                    <input type="date" id="schedule-date" class="date-input" value="${escapeHtml(selectedDate)}">
+                    <button class="ghost" id="btn-next-day" aria-label="Hari berikutnya">&gt;</button>
+                </div>
+                ${listHtml}
+                <p class="muted">
+                    Pelanggan walk-in atau lewat telepon: buka link booking di atas dan isi atas nama mereka,
+                    supaya jadwal tetap satu tempat.
+                </p>
+            `;
+
+            $$('[data-status-update]', container).forEach(btn => {
+                btn.onclick = async () => {
+                    const [id, status] = btn.dataset.statusUpdate.split('|');
+                    const { error: updateError } = await supabaseClient
+                        .from('bookings')
+                        .update({ status })
+                        .eq('id', id);
+
+                    if (updateError) {
+                        return showToast(updateError.message);
+                    }
+                    renderScheduleTab(container);
+                };
+            });
+
+            $('#schedule-date', container).onchange = event => {
+                adminState.selectedDate = event.target.value || adminState.selectedDate;
+                renderScheduleTab(container);
+            };
+
+            $('#btn-prev-day', container).onclick = () => {
+                adminState.selectedDate = shiftDateKey(adminState.selectedDate, -1);
+                renderScheduleTab(container);
+            };
+
+            $('#btn-next-day', container).onclick = () => {
+                adminState.selectedDate = shiftDateKey(adminState.selectedDate, 1);
+                renderScheduleTab(container);
+            };
+        }
+
+        async function renderCatalogTab(container, tableName) {
+            const isService = tableName === 'services';
+            const { data: items, error } = await supabaseClient
+                .from(tableName)
+                .select('*')
+                .eq('shop_id', adminState.shop.id)
+                .order('name');
+
+            if (error) {
+                showToast(error.message);
+                return;
+            }
+
+            const itemsHtml = (items || []).map(item => `
+                <div class="item-card">
+                    <b class="${item.active ? '' : 'is-inactive'}">${escapeHtml(item.name)}</b>
+                    ${isService ? `<br><span class="muted">${formatRupiah(item.price)}, ${item.mins} menit</span>` : ''}
+                    <div class="row">
+                        <button class="ghost" data-toggle-id="${escapeHtml(item.id)}" data-active="${item.active}">
+                            ${item.active ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const serviceFieldsHtml = isService
+                ? `
+                    <label>
+                        Harga (Rp)
+                        <input id="item-price" type="number" min="0">
+                    </label>
+                    <label>
+                        Durasi (menit)
+                        <input id="item-mins" type="number" min="5">
+                    </label>
+                `
+                : '';
+
+            container.innerHTML = `
+                ${itemsHtml}
+                <div class="card">
+                    <h3>Tambah ${isService ? 'layanan' : 'kapster'}</h3>
+                    <label>
+                        Nama
+                        <input id="item-name">
+                    </label>
+                    ${serviceFieldsHtml}
+                    <button id="btn-add-item">Tambah</button>
+                </div>
+            `;
+
+            $$('[data-toggle-id]', container).forEach(btn => {
+                btn.onclick = async () => {
+                    const nextActive = btn.dataset.active !== 'true';
+                    const { error: toggleError } = await supabaseClient
+                        .from(tableName)
+                        .update({ active: nextActive })
+                        .eq('id', btn.dataset.toggleId);
+
+                    if (toggleError) {
+                        return showToast(toggleError.message);
+                    }
+                    renderCatalogTab(container, tableName);
+                };
+            });
+
+            $('#btn-add-item', container).onclick = async () => {
+                const name = $('#item-name', container).value.trim();
+                if (!name) {
+                    return showToast('Isi nama.');
+                }
+
+                const payload = { shop_id: adminState.shop.id, name };
+                if (isService) {
+                    payload.price = Number($('#item-price', container).value) || 0;
+                    payload.mins = Number($('#item-mins', container).value);
+                    if (!payload.mins) {
+                        return showToast('Isi durasi.');
+                    }
+                }
+
+                const { error: insertError } = await supabaseClient.from(tableName).insert(payload);
+                if (insertError) {
+                    return showToast(insertError.message);
+                }
+
+                renderCatalogTab(container, tableName);
+            };
+        }
+
+        async function renderSettingsTab(container) {
+            const { shop } = adminState;
+
+            const [barbersRes, blocksRes] = await Promise.all([
+                supabaseClient
+                    .from('barbers')
+                    .select('id,name')
+                    .eq('shop_id', shop.id)
+                    .eq('active', true),
+                supabaseClient
+                    .from('blocks')
+                    .select('*,barbers(name)')
+                    .eq('shop_id', shop.id)
+                    .gte('end_at', new Date().toISOString())
+                    .order('start_at'),
+            ]);
+
+            if (barbersRes.error || blocksRes.error) {
+                showToast((barbersRes.error || blocksRes.error).message);
+                return;
+            }
+
+            const activeBarbers = barbersRes.data || [];
+            const activeBlocks = blocksRes.data || [];
+            const closedDays = shop.closed_dow || [];
+
+            const dayCheckboxesHtml = DAYS_SHORT.map((dayLabel, index) => `
+                <label class="checkbox-label">
+                    <input type="checkbox" data-closed-day="${index}" ${closedDays.includes(index) ? 'checked' : ''}>
+                    ${dayLabel}
+                </label>
+            `).join('');
+
+            const barberOptionsHtml = activeBarbers
+                .map(barber => `<option value="${escapeHtml(barber.id)}">${escapeHtml(barber.name)}</option>`)
+                .join('');
+
+            const blocksHtml = activeBlocks.map(block => {
+                const start = new Date(block.start_at);
+                const end = new Date(block.end_at);
+                const barberName = block.barbers?.name || 'Kapster';
+                return `
+                    <div class="item-card">
+                        ${escapeHtml(barberName)}<br>
+                        <span class="muted">${formatFullDate(start)}, ${formatTime(start)} sampai ${formatTime(end)}</span>
+                        <div class="row">
+                            <button class="ghost" data-remove-block="${escapeHtml(block.id)}">Buka lagi</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="card">
+                    <h3>Pengaturan</h3>
+                    <label>
+                        Nama barbershop
+                        <input id="setting-name" value="${escapeHtml(shop.name)}">
+                    </label>
+                    <label>
+                        WhatsApp
+                        <input id="setting-wa" value="${escapeHtml(shop.wa)}">
+                    </label>
+                    <div class="row">
+                        <label>
+                            Buka
+                            <input id="setting-open" type="time" value="${escapeHtml((shop.open_t || '09:00').slice(0, 5))}">
+                        </label>
+                        <label>
+                            Tutup
+                            <input id="setting-close" type="time" value="${escapeHtml((shop.close_t || '20:00').slice(0, 5))}">
+                        </label>
+                    </div>
+                    <p class="muted">Hari libur</p>
+                    <div class="row">${dayCheckboxesHtml}</div>
+                    <label>
+                        Batas pembatalan (jam sebelum jadwal)
+                        <input id="setting-cancel-h" type="number" min="0" value="${shop.cancel_h}">
+                    </label>
+                    <label>
+                        Booking maksimal (hari ke depan)
+                        <input id="setting-ahead-d" type="number" min="1" value="${shop.ahead_d}">
+                    </label>
+                    <button id="btn-save-settings">Simpan</button>
+                </div>
+
+                <div class="card">
+                    <h3>Tutup slot atau libur kapster</h3>
+                    <label>
+                        Kapster
+                        <select id="block-barber">${barberOptionsHtml}</select>
+                    </label>
+                    <label>
+                        Tanggal
+                        <input id="block-date" type="date">
+                    </label>
+                    <div class="row">
+                        <label>
+                            Dari
+                            <input id="block-from" type="time" value="09:00">
+                        </label>
+                        <label>
+                            Sampai
+                            <input id="block-to" type="time" value="20:00">
+                        </label>
+                    </div>
+                    <div class="row">
+                        <button id="btn-add-block">Tutup slot</button>
+                    </div>
+                </div>
+
+                ${blocksHtml}
+            `;
+
+            $('#btn-save-settings', container).onclick = async () => {
+                const updatedFields = {
+                    name: $('#setting-name', container).value.trim() || shop.name,
+                    wa: $('#setting-wa', container).value.trim(),
+                    open_t: $('#setting-open', container).value,
+                    close_t: $('#setting-close', container).value,
+                    closed_dow: [...$$('[data-closed-day]:checked', container)].map(cb => Number(cb.dataset.closedDay)),
+                    cancel_h: Number($('#setting-cancel-h', container).value),
+                    ahead_d: Number($('#setting-ahead-d', container).value) || 14,
+                };
+
+                const { error } = await supabaseClient
+                    .from('shops')
+                    .update(updatedFields)
+                    .eq('id', shop.id);
+
+                if (error) {
+                    return showToast(error.message);
+                }
+
+                adminState.shop = { ...adminState.shop, ...updatedFields };
+                const heading = $('#shop-name-heading');
+                if (heading) {
+                    heading.textContent = adminState.shop.name;
+                }
+                showToast('Tersimpan.');
+            };
+
+            $('#btn-add-block', container).onclick = async () => {
+                const dateStr = $('#block-date', container).value;
+                if (!dateStr || !activeBarbers.length) {
+                    return showToast('Pilih kapster dan tanggal.');
+                }
+
+                const start = new Date(`${dateStr}T${$('#block-from', container).value}`);
+                const end = new Date(`${dateStr}T${$('#block-to', container).value}`);
+
+                if (!(end > start)) {
+                    return showToast('Jam sampai harus setelah jam dari.');
+                }
+
+                const { error } = await supabaseClient.from('blocks').insert({
+                    shop_id: shop.id,
+                    barber_id: $('#block-barber', container).value,
+                    start_at: start.toISOString(),
+                    end_at: end.toISOString(),
+                });
+
+                if (error) {
+                    return showToast(error.message);
+                }
+                renderSettingsTab(container);
+            };
+
+            $$('[data-remove-block]', container).forEach(btn => {
+                btn.onclick = async () => {
+                    const { error } = await supabaseClient
+                        .from('blocks')
+                        .delete()
+                        .eq('id', btn.dataset.removeBlock);
+
+                    if (error) {
+                        return showToast(error.message);
+                    }
+                    renderSettingsTab(container);
+                };
+            });
+        }
+
+        /* =====================================================================
+           6. Halaman Booking & Cek Status Pelanggan
+        ===================================================================== */
+
+        async function renderBookingPage(slug) {
+            const { data: shop, error } = await supabaseClient.rpc('get_shop', { p_slug: slug });
+
+            if (error || !shop) {
+                return renderPage(`
+                    <h2>Halaman tidak ditemukan</h2>
+                    <p class="muted">Periksa kembali link booking barbershop.</p>
+                `);
+            }
+
+            const todayKey = toDateKey(new Date());
+            const maxDateKey = toDateKey(new Date(Date.now() + shop.ahead_d * MS_PER_DAY));
+
+            const state = {
+                service: null,
+                barberId: 'any',
+                date: '',
+                slot: null,
+                busySlots: [],
+                customerName: '',
+                customerPhone: '',
+            };
+
+            function getAvailableSlots() {
+                const dateObj = parseDateKey(state.date);
+                if ((shop.closed_dow || []).includes(dateObj.getDay())) {
+                    return [];
+                }
+
+                const [openHour, openMin] = shop.open_t.split(':').map(Number);
+                const [closeHour, closeMin] = shop.close_t.split(':').map(Number);
+
+                const openTime = new Date(dateObj);
+                openTime.setHours(openHour, openMin, 0, 0);
+
+                const closeTime = new Date(dateObj);
+                closeTime.setHours(closeHour, closeMin, 0, 0);
+
+                const candidateBarbers = state.barberId === 'any'
+                    ? shop.barbers
+                    : shop.barbers.filter(barber => barber.id === state.barberId);
+
+                const durationMs = state.service.mins * MS_PER_MINUTE;
+                const available = [];
+
+                for (let t = openTime.getTime(); t + durationMs <= closeTime.getTime(); t += SLOT_INTERVAL_MS) {
+                    if (t <= Date.now()) {
+                        continue;
+                    }
+
+                    const freeBarber = candidateBarbers.find(barber =>
+                        !state.busySlots.some(busy =>
+                            busy.barber_id === barber.id &&
+                            new Date(busy.start_at).getTime() < t + durationMs &&
+                            new Date(busy.end_at).getTime() > t
+                        )
+                    );
+
+                    if (freeBarber) {
+                        available.push({ time: t, barberId: freeBarber.id });
+                    }
+                }
+
+                return available;
+            }
+
+            async function loadBusySlots() {
+                state.slot = null;
+                if (state.service && state.date) {
+                    const dayStart = parseDateKey(state.date);
+                    const dayEnd = parseDateKey(shiftDateKey(state.date, 1));
+                    const { data, error: busyError } = await supabaseClient.rpc('busy', {
+                        p_shop: shop.id,
+                        p_from: dayStart.toISOString(),
+                        p_to: dayEnd.toISOString(),
+                    });
+
+                    if (busyError) {
+                        showToast('Gagal memuat jadwal kosong. Coba lagi.');
+                    }
+                    state.busySlots = data || [];
+                }
+                render();
+            }
+
+            function render() {
+                const slots = state.service && state.date ? getAvailableSlots() : null;
+
+                const servicesHtml = shop.services.map(svc => {
+                    const isSelected = state.service && state.service.id === svc.id;
+                    return `
+                        <button class="option-btn ${isSelected ? 'is-active' : ''}" data-service-id="${escapeHtml(svc.id)}">
+                            <b>${escapeHtml(svc.name)}</b><br>
+                            <span class="muted">${formatRupiah(svc.price)}, ${svc.mins} menit</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const barbersHtml = shop.barbers
+                    .map(barber => `<option value="${escapeHtml(barber.id)}">${escapeHtml(barber.name)}</option>`)
+                    .join('');
+
+                let slotsSectionHtml = '';
+                if (!state.service && state.date) {
+                    slotsSectionHtml = '<p class="muted">Pilih layanan dulu.</p>';
+                } else if (slots) {
+                    slotsSectionHtml = slots.length
+                        ? `
+                            <div class="slots">
+                                ${slots.map(slot => {
+                            const isSelected = state.slot && state.slot.time === slot.time;
+                            return `
+                                        <button
+                                            class="ghost ${isSelected ? 'is-active' : ''}"
+                                            data-slot-time="${slot.time}"
+                                            data-slot-barber="${escapeHtml(slot.barberId)}"
+                                        >
+                                            ${formatTime(new Date(slot.time))}
+                                        </button>
+                                    `;
+                        }).join('')}
+                            </div>
+                        `
+                        : '<p class="muted">Tidak ada jam kosong di tanggal ini. Coba tanggal lain.</p>';
+                }
+
+                renderPage(`
+                    <h2>${escapeHtml(shop.name)}</h2>
+                    <p class="muted">Booking online. Pilih layanan, kapster, lalu jam yang masih kosong.</p>
+
+                    <h3 class="step-heading"><span class="step-num">1</span> Layanan</h3>
+                    ${servicesHtml}
+
+                    <h3 class="step-heading"><span class="step-num">2</span> Kapster</h3>
+                    <select id="booking-barber" aria-label="Kapster">
+                        <option value="any">Siapa saja</option>
+                        ${barbersHtml}
+                    </select>
+
+                    <h3 class="step-heading"><span class="step-num">3</span> Tanggal dan jam</h3>
+                    <input
+                        type="date"
+                        id="booking-date"
+                        min="${todayKey}"
+                        max="${maxDateKey}"
+                        value="${escapeHtml(state.date)}"
+                        aria-label="Tanggal"
+                    >
+                    ${slotsSectionHtml}
+
+                    <h3 class="step-heading"><span class="step-num">4</span> Data Anda</h3>
+                    <label>
+                        Nama
+                        <input id="booking-name" value="${escapeHtml(state.customerName)}" autocomplete="name">
+                    </label>
+                    <label>
+                        Nomor WhatsApp
+                        <input id="booking-phone" inputmode="tel" value="${escapeHtml(state.customerPhone)}" autocomplete="tel">
+                    </label>
+                    <button id="btn-submit-booking">Booking sekarang</button>
+                `);
+
+                $('#booking-barber').value = state.barberId;
+
+                $('#booking-name').oninput = event => {
+                    state.customerName = event.target.value;
+                };
+
+                $('#booking-phone').oninput = event => {
+                    state.customerPhone = event.target.value;
+                };
+
+                $$('[data-service-id]').forEach(btn => {
+                    btn.onclick = () => {
+                        state.service = shop.services.find(svc => svc.id === btn.dataset.serviceId);
+                        loadBusySlots();
+                    };
+                });
+
+                $('#booking-barber').onchange = event => {
+                    state.barberId = event.target.value;
+                    state.slot = null;
+                    render();
+                };
+
+                $('#booking-date').onchange = event => {
+                    state.date = event.target.value;
+                    loadBusySlots();
+                };
+
+                $$('[data-slot-time]').forEach(btn => {
+                    btn.onclick = () => {
+                        state.slot = {
+                            time: Number(btn.dataset.slotTime),
+                            barberId: btn.dataset.slotBarber,
+                        };
+                        render();
+                    };
+                });
+
+                $('#btn-submit-booking').onclick = handleSubmit;
+            }
+
+            async function handleSubmit() {
+                const normalizedPhone = state.customerPhone.replace(/[\s-]/g, '');
+                const trimmedName = state.customerName.trim();
+
+                if (!state.service || !state.slot) {
+                    return showToast('Pilih layanan, tanggal, dan jam.');
+                }
+
+                if (!trimmedName) {
+                    return showToast('Isi nama Anda.');
+                }
+
+                if (!/^(\+62|62|0)8\d{7,12}$/.test(normalizedPhone)) {
+                    return showToast('Nomor WhatsApp belum benar. Contoh: 08123456789');
+                }
+
+                const submitBtn = $('#btn-submit-booking');
+                submitBtn.disabled = true;
+
+                const { data: bookingCode, error: bookingError } = await supabaseClient.rpc('create_booking', {
+                    p_shop: shop.id,
+                    p_barber: state.slot.barberId,
+                    p_service: state.service.id,
+                    p_name: trimmedName,
+                    p_wa: normalizedPhone,
+                    p_start: new Date(state.slot.time).toISOString(),
+                });
+
+                if (bookingError) {
+                    submitBtn.disabled = false;
+                    const message = /bentrok/.test(bookingError.message)
+                        ? 'Jam itu baru saja diambil. Pilih jam lain.'
+                        : 'Booking gagal. Coba lagi.';
+                    showToast(message);
+                    return loadBusySlots();
+                }
+
+                const bookingDate = new Date(state.slot.time);
+                const confirmText = `Halo, saya ${trimmedName} sudah booking ${state.service.name} pada ${formatFullDate(bookingDate)} jam ${formatTime(bookingDate)}. Kode booking ${bookingCode}.`;
+
+                renderPage(`
+                    <h2>Booking berhasil</h2>
+                    <div class="card">
+                        <b>${escapeHtml(shop.name)}</b><br>
+                        ${escapeHtml(state.service.name)}<br>
+                        ${formatFullDate(bookingDate)}, jam ${formatTime(bookingDate)}<br>
+                        Kode booking: <b>${escapeHtml(bookingCode)}</b>
+                    </div>
+                    <p class="muted">Simpan kode ini untuk melihat atau membatalkan booking.</p>
+                    <div class="row">
+                        <a class="btn" target="_blank" rel="noopener" href="${buildWhatsAppUrl(shop.wa, confirmText)}">
+                            Kirim ke WhatsApp barbershop
+                        </a>
+                        <a class="btn" href="#/c/${encodeURIComponent(bookingCode)}">Lihat booking</a>
+                    </div>
+                `);
+            }
+
+            render();
+        }
+
+        async function renderBookingStatusPage(code) {
+            const { data: booking, error } = await supabaseClient.rpc('get_booking', { p_code: code });
+
+            if (error || !booking) {
+                return renderPage(`
+                    <h2>Booking tidak ditemukan</h2>
+                    <p class="muted">Periksa kembali kode booking Anda.</p>
+                `);
+            }
+
+            const startTime = new Date(booking.start_at);
+            const canCancel = booking.status === 'menunggu'
+                && (startTime - Date.now() > booking.cancel_h * MS_PER_HOUR);
+
+            let actionHtml = '';
+            if (canCancel) {
+                actionHtml = '<button id="btn-cancel-booking">Batalkan booking</button>';
+            } else if (booking.status === 'menunggu') {
+                actionHtml = `
+                    <p class="muted">
+                        Pembatalan hanya bisa sampai ${booking.cancel_h} jam sebelum jadwal.
+                        Hubungi barbershop untuk perubahan.
+                    </p>
+                `;
+            }
+
+            renderPage(`
+                <h2>${escapeHtml(booking.shop)}</h2>
+                <div class="card">
+                    <div class="item-head">
+                        <b>${escapeHtml(booking.service)}</b>
+                        <span class="badge ${escapeHtml(booking.status)}">${escapeHtml(booking.status)}</span>
+                    </div>
+                    dengan ${escapeHtml(booking.barber)}<br>
+                    ${formatFullDate(startTime)}, jam ${formatTime(startTime)}<br>
+                    Atas nama ${escapeHtml(booking.cname)}
+                </div>
+                ${actionHtml}
+            `);
+
+            if (canCancel) {
+                $('#btn-cancel-booking').onclick = async () => {
+                    if (!confirm('Batalkan booking ini?')) {
+                        return;
+                    }
+
+                    const { error: cancelError } = await supabaseClient.rpc('cancel_booking', {
+                        p_code: booking.code,
+                    });
+
+                    showToast(cancelError ? 'Tidak bisa dibatalkan.' : 'Booking dibatalkan.');
+                    renderBookingStatusPage(code);
+                };
+            }
+        }
+    </script>
+</body>
+
+</html>

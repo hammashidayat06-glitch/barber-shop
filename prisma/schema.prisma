@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  passwordHash String
+  createdAt    DateTime             @default(now())
+  shop         Shop?
+  resetTokens  PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Shop {
+  id        String    @id @default(cuid())
+  ownerId   String    @unique
+  name      String
+  slug      String    @unique
+  wa        String    @default("")
+  timezone  String    @default("Asia/Jakarta")
+  openT     String    @default("09:00")
+  closeT    String    @default("20:00")
+  closedDow Int[]     @default([])
+  cancelH   Int       @default(2)
+  aheadD    Int       @default(14)
+  createdAt DateTime  @default(now())
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  services  Service[]
+  barbers   Barber[]
+  bookings  Booking[]
+  blocks    Block[]
+}
+
+model Service {
+  id       String    @id @default(cuid())
+  shopId   String
+  name     String
+  price    Int
+  mins     Int
+  active   Boolean   @default(true)
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([shopId])
+}
+
+model Barber {
+  id        String    @id @default(cuid())
+  shopId    String
+  name      String
+  closedDow Int[]     @default([])
+  active    Boolean   @default(true)
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bookings  Booking[]
+  blocks    Block[]
+
+  @@index([shopId])
+}
+
+model Booking {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  shopId         String
+  barberId       String
+  serviceId      String
+  serviceName    String
+  priceAtBooking Int
+  minsAtBooking  Int
+  cname          String
+  cwa            String
+  startAt        DateTime
+  endAt          DateTime
+  status         String   @default("menunggu")
+  createdAt      DateTime @default(now())
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  barber         Barber   @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  service        Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, startAt])
+  @@index([barberId, startAt, endAt])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  shopId    String
+  barberId  String
+  startAt   DateTime
+  endAt     DateTime
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, endAt])
+  @@index([barberId, startAt, endAt])
+}
