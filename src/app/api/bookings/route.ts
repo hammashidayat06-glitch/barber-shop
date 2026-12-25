@@ -26,6 +26,16 @@ export async function GET(request: NextRequest) {
     },
     include: {
       barber: { select: { id: true, name: true } },
+      items: {
+        orderBy: { serviceName: 'asc' },
+        select: {
+          serviceId: true,
+          serviceName: true,
+          unitPrice: true,
+          unitMins: true,
+          quantity: true,
+        },
+      },
     },
     orderBy: { startAt: 'asc' },
   });

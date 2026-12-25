@@ -1,7 +1,11 @@
 import { Prisma } from '@prisma/client';
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { generateBookingCode, MS_PER_MINUTE } from '@/lib/format';
+import {
+  formatServiceSummary,
+  generateBookingCode,
+  MS_PER_MINUTE,
+} from '@/lib/format';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import {
   getLocalDayOfWeek,
@@ -40,17 +44,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
   }
 
-  const { shopSlug, barberId, serviceId, cname, cwa, startAt: startAtIso } = parsed.data;
+  const { shopSlug, barberId, items: requestedItems, cname, cwa, startAt: startAtIso } = parsed.data;
   const startAt = new Date(startAtIso);
 
   if (Number.isNaN(startAt.getTime()) || startAt.getTime() <= Date.now()) {
     return NextResponse.json({ error: 'Pilih jam yang masih akan datang.' }, { status: 400 });
   }
 
+  const requestedServiceIds = requestedItems.map(item => item.serviceId);
+
   const shop = await prisma.shop.findUnique({
     where: { slug: shopSlug },
     include: {
-      services: { where: { id: serviceId, active: true }, take: 1 },
+      services: {
+        where: { id: { in: requestedServiceIds }, active: true },
+        orderBy: { name: 'asc' },
+      },
       barbers: { where: { id: barberId, active: true }, take: 1 },
     },
   });
@@ -59,18 +68,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Barbershop tidak ditemukan.' }, { status: 404 });
   }
 
-  const service = shop.services[0];
   const barber = shop.barbers[0];
-
-  if (!service) {
-    return NextResponse.json({ error: 'Layanan tidak tersedia.' }, { status: 400 });
-  }
 
   if (!barber) {
     return NextResponse.json({ error: 'Kapster tidak tersedia.' }, { status: 400 });
   }
 
-  const endAt = new Date(startAt.getTime() + service.mins * MS_PER_MINUTE);
+  if (shop.services.length !== requestedServiceIds.length) {
+    return NextResponse.json(
+      { error: 'Sebagian layanan yang dipilih tidak tersedia atau sudah dinonaktifkan.' },
+      { status: 400 }
+    );
+  }
+
+  const quantityMap = new Map(requestedItems.map(item => [item.serviceId, item.quantity]));
+
+  const resolvedItems = shop.services.map(svc => ({
+    serviceId: svc.id,
+    serviceName: svc.name,
+    unitPrice: svc.price,
+    unitMins: svc.mins,
+    quantity: quantityMap.get(svc.id) ?? 1,
+  }));
+
+  const totalPrice = resolvedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const totalMins = resolvedItems.reduce((sum, item) => sum + item.unitMins * item.quantity, 0);
+  const serviceSummary = formatServiceSummary(resolvedItems);
+  const primaryServiceId = resolvedItems[0].serviceId;
+
+  const endAt = new Date(startAt.getTime() + totalMins * MS_PER_MINUTE);
 
   // Validasi tanggal & jam operasional sesuai zona waktu barbershop
   const bookingDateKey = toDateKeyInTimezone(startAt, shop.timezone);
@@ -144,15 +170,18 @@ export async function POST(request: NextRequest) {
               code: generateBookingCode(),
               shopId: shop.id,
               barberId: barber.id,
-              serviceId: service.id,
-              serviceName: service.name,
-              priceAtBooking: service.price,
-              minsAtBooking: service.mins,
+              serviceId: primaryServiceId,
+              serviceName: serviceSummary,
+              priceAtBooking: totalPrice,
+              minsAtBooking: totalMins,
               cname,
               cwa,
               startAt,
               endAt,
               status: 'menunggu',
+              items: {
+                create: resolvedItems,
+              },
             },
             select: {
               code: true,
@@ -160,6 +189,16 @@ export async function POST(request: NextRequest) {
               serviceName: true,
               priceAtBooking: true,
               minsAtBooking: true,
+              items: {
+                orderBy: { serviceName: 'asc' },
+                select: {
+                  serviceId: true,
+                  serviceName: true,
+                  unitPrice: true,
+                  unitMins: true,
+                  quantity: true,
+                },
+              },
             },
           });
         },

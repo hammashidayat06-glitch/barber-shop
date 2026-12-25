@@ -3,6 +3,9 @@ export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
 export const SLOT_INTERVAL_MS = 30 * MS_PER_MINUTE;
 
+export const MAX_QTY_PER_SERVICE = 5;
+export const MAX_TOTAL_SERVICE_ITEMS = 10;
+
 export const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
 
 export const DEFAULT_SERVICES = [
@@ -14,6 +17,14 @@ export const DEFAULT_SERVICES = [
 
 export function formatRupiah(amount: number): string {
   return 'Rp' + Number(amount).toLocaleString('id-ID');
+}
+
+export function formatServiceSummary(
+  items: Array<{ serviceName: string; quantity: number }>
+): string {
+  return items
+    .map(item => (item.quantity > 1 ? `${item.quantity}× ${item.serviceName}` : item.serviceName))
+    .join(' + ');
 }
 
 export function buildWhatsAppUrl(phone: string | null | undefined, text: string): string {

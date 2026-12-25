@@ -5,6 +5,13 @@ import { formatRupiah } from '@/lib/format';
 import { formatFullDateInTimezone, formatTimeInTimezone } from '@/lib/timezone';
 import { useToast } from './ToastContext';
 
+export interface PublicBookingLineItem {
+  serviceName: string;
+  unitPrice: number;
+  unitMins: number;
+  quantity: number;
+}
+
 export interface PublicBookingStatus {
   code: string;
   cname: string;
@@ -18,6 +25,7 @@ export interface PublicBookingStatus {
   timezone: string;
   cancelH: number;
   initialCanCancel: boolean;
+  items?: PublicBookingLineItem[];
 }
 
 export default function BookingStatusCard({
@@ -69,19 +77,36 @@ export default function BookingStatusCard({
       <h2>{booking.shopName}</h2>
       <div className="card">
         <div className="item-head">
-          <b>{booking.serviceName}</b>
+          <b>{booking.items && booking.items.length > 0 ? 'Rincian layanan' : booking.serviceName}</b>
           <span className={`badge ${booking.status}`}>{booking.status}</span>
         </div>
-        dengan {booking.barberName}
-        <br />
-        {formatFullDateInTimezone(booking.startAt, booking.timezone)}, jam{' '}
-        {formatTimeInTimezone(booking.startAt, booking.timezone)}
-        <br />
-        <span className="muted">
-          {formatRupiah(booking.priceAtBooking)} · {booking.minsAtBooking} menit
-        </span>
-        <br />
-        Atas nama {booking.cname}
+        {booking.items && booking.items.length > 0 && (
+          <ul className="item-breakdown">
+            {booking.items.map((item, idx) => (
+              <li key={`${item.serviceName}-${idx}`}>
+                <span>
+                  {item.quantity > 1 ? `${item.quantity}× ` : ''}
+                  {item.serviceName}
+                </span>
+                <span className="item-breakdown-meta">
+                  {formatRupiah(item.unitPrice * item.quantity)} · {item.unitMins * item.quantity} mnt
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="booking-summary-total">
+          <span>Total ({booking.minsAtBooking} menit)</span>
+          <span>{formatRupiah(booking.priceAtBooking)}</span>
+        </div>
+        <p className="muted" style={{ margin: '10px 0 0' }}>
+          dengan <b style={{ color: 'var(--color-text)' }}>{booking.barberName}</b>
+          <br />
+          {formatFullDateInTimezone(booking.startAt, booking.timezone)}, jam{' '}
+          {formatTimeInTimezone(booking.startAt, booking.timezone)}
+          <br />
+          Atas nama {booking.cname}
+        </p>
       </div>
 
       {canCancel ? (

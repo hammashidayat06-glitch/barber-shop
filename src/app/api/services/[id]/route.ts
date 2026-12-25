@@ -54,14 +54,14 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   // Anti-IDOR: pastikan layanan milik shop yang sedang login
   const existing = await prisma.service.findFirst({
     where: { id, shopId: auth.shop.id },
-    include: { _count: { select: { bookings: true } } },
+    include: { _count: { select: { bookings: true, bookingItems: true } } },
   });
 
   if (!existing) {
     return NextResponse.json({ error: 'Layanan tidak ditemukan.' }, { status: 404 });
   }
 
-  if (existing._count.bookings > 0) {
+  if (existing._count.bookings > 0 || existing._count.bookingItems > 0) {
     return NextResponse.json(
       {
         error:

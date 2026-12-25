@@ -6,6 +6,14 @@ import { formatTimeInTimezone, getTodayKeyInTimezone, shiftDateKey } from '@/lib
 import type { ShopDto } from './AdminDashboard';
 import { useToast } from './ToastContext';
 
+interface BookingLineItem {
+  serviceId: string;
+  serviceName: string;
+  unitPrice: number;
+  unitMins: number;
+  quantity: number;
+}
+
 interface BookingItem {
   id: string;
   code: string;
@@ -17,6 +25,7 @@ interface BookingItem {
   startAt: string;
   status: string;
   barber: { id: string; name: string };
+  items?: BookingLineItem[];
 }
 
 export default function ScheduleTab({ shop }: { shop: ShopDto }) {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_QTY_PER_SERVICE, MAX_TOTAL_SERVICE_ITEMS } from './format';
 
 export const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -90,10 +91,43 @@ export const createBlockSchema = z.object({
   path: ['toTime'],
 });
 
+export const bookingItemInputSchema = z.object({
+  serviceId: z.string().trim().min(1, 'Layanan tidak valid.'),
+  quantity: z
+    .number()
+    .int('Jumlah layanan harus berupa bilangan bulat.')
+    .min(1, 'Jumlah layanan minimal 1.')
+    .max(MAX_QTY_PER_SERVICE, `Maksimal ${MAX_QTY_PER_SERVICE} per layanan.`),
+});
+
 export const createPublicBookingSchema = z.object({
   shopSlug: z.string().trim().min(1),
   barberId: z.string().trim().min(1),
-  serviceId: z.string().trim().min(1),
+  items: z
+    .array(bookingItemInputSchema)
+    .min(1, 'Pilih minimal 1 layanan.')
+    .max(20, 'Terlalu banyak jenis layanan.')
+    .superRefine((items, ctx) => {
+      const seen = new Set<string>();
+      let totalQty = 0;
+      for (const item of items) {
+        if (seen.has(item.serviceId)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Terdapat layanan duplikat dalam permintaan.',
+          });
+          return;
+        }
+        seen.add(item.serviceId);
+        totalQty += item.quantity;
+      }
+      if (totalQty > MAX_TOTAL_SERVICE_ITEMS) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Maksimal ${MAX_TOTAL_SERVICE_ITEMS} total layanan dalam satu booking.`,
+        });
+      }
+    }),
   cname: z.string().trim().min(2, 'Isi nama Anda (minimal 2 karakter).').max(80),
   cwa: z
     .string()

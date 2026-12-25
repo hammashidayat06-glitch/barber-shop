@@ -21,6 +21,15 @@ export default async function BookingStatusPage({ params }: PageProps) {
       status: true,
       barber: { select: { name: true } },
       shop: { select: { name: true, timezone: true, cancelH: true } },
+      items: {
+        orderBy: { serviceName: 'asc' },
+        select: {
+          serviceName: true,
+          unitPrice: true,
+          unitMins: true,
+          quantity: true,
+        },
+      },
     },
   });
 
@@ -52,6 +61,7 @@ export default async function BookingStatusPage({ params }: PageProps) {
         timezone: booking.shop.timezone,
         cancelH: booking.shop.cancelH,
         initialCanCancel,
+        items: booking.items,
       }}
     />
   );

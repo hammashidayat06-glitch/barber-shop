@@ -50,14 +50,15 @@ model Shop {
 }
 
 model Service {
-  id       String    @id @default(cuid())
-  shopId   String
-  name     String
-  price    Int
-  mins     Int
-  active   Boolean   @default(true)
-  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  bookings Booking[]
+  id           String        @id @default(cuid())
+  shopId       String
+  name         String
+  price        Int
+  mins         Int
+  active       Boolean       @default(true)
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+  bookingItems BookingItem[]
 
   @@index([shopId])
 }
@@ -76,8 +77,8 @@ model Barber {
 }
 
 model Booking {
-  id             String   @id @default(cuid())
-  code           String   @unique
+  id             String        @id @default(cuid())
+  code           String        @unique
   shopId         String
   barberId       String
   serviceId      String
@@ -88,14 +89,30 @@ model Booking {
   cwa            String
   startAt        DateTime
   endAt          DateTime
-  status         String   @default("menunggu")
-  createdAt      DateTime @default(now())
-  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  barber         Barber   @relation(fields: [barberId], references: [id], onDelete: Restrict)
-  service        Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  status         String        @default("menunggu")
+  createdAt      DateTime      @default(now())
+  shop           Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  barber         Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  service        Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  items          BookingItem[]
 
   @@index([shopId, startAt])
   @@index([barberId, startAt, endAt])
+}
+
+model BookingItem {
+  id          String  @id @default(cuid())
+  bookingId   String
+  serviceId   String
+  serviceName String
+  unitPrice   Int
+  unitMins    Int
+  quantity    Int     @default(1)
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  service     Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([serviceId])
 }
 
 model Block {

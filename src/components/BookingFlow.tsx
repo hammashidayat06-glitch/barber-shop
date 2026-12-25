@@ -5,6 +5,9 @@ import Link from 'next/link';
 import {
   buildWhatsAppUrl,
   formatRupiah,
+  formatServiceSummary,
+  MAX_QTY_PER_SERVICE,
+  MAX_TOTAL_SERVICE_ITEMS,
   MS_PER_MINUTE,
   SLOT_INTERVAL_MS,
 } from '@/lib/format';
@@ -44,13 +47,21 @@ interface SelectedSlot {
   barberId: string;
 }
 
+interface ConfirmedBookingItem {
+  serviceId: string;
+  serviceName: string;
+  unitPrice: number;
+  unitMins: number;
+  quantity: number;
+}
+
 export default function BookingFlow({ shop }: { shop: PublicShopData }) {
   const { showToast } = useToast();
 
   const todayKey = useMemo(() => getTodayKeyInTimezone(shop.timezone), [shop.timezone]);
   const maxDateKey = useMemo(() => shiftDateKey(todayKey, shop.aheadD), [todayKey, shop.aheadD]);
 
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [serviceQuantities, setServiceQuantities] = useState<Record<string, number>>({});
   const [barberId, setBarberId] = useState<string>('any');
   const [date, setDate] = useState<string>('');
   const [busySlots, setBusySlots] = useState<BusyRange[]>([]);
@@ -63,14 +74,69 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
   const [confirmed, setConfirmed] = useState<{
     code: string;
     serviceName: string;
+    priceAtBooking: number;
+    minsAtBooking: number;
+    items: ConfirmedBookingItem[];
     startAtIso: string;
     customerName: string;
   } | null>(null);
 
-  const selectedService = useMemo(
-    () => shop.services.find(s => s.id === selectedServiceId) || null,
-    [shop.services, selectedServiceId]
+  const selectedItems = useMemo<ConfirmedBookingItem[]>(() => {
+    return shop.services
+      .map(svc => {
+        const quantity = serviceQuantities[svc.id] || 0;
+        if (quantity <= 0) return null;
+        return {
+          serviceId: svc.id,
+          serviceName: svc.name,
+          unitPrice: svc.price,
+          unitMins: svc.mins,
+          quantity,
+        };
+      })
+      .filter((item): item is ConfirmedBookingItem => item !== null);
+  }, [shop.services, serviceQuantities]);
+
+  const totalQty = useMemo(
+    () => selectedItems.reduce((sum, item) => sum + item.quantity, 0),
+    [selectedItems]
   );
+
+  const totalPrice = useMemo(
+    () => selectedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [selectedItems]
+  );
+
+  const totalMins = useMemo(
+    () => selectedItems.reduce((sum, item) => sum + item.unitMins * item.quantity, 0),
+    [selectedItems]
+  );
+
+  function updateServiceQty(serviceId: string, delta: number) {
+    setServiceQuantities(prev => {
+      const currentQty = prev[serviceId] || 0;
+      const nextQty = currentQty + delta;
+
+      if (nextQty < 0 || nextQty > MAX_QTY_PER_SERVICE) {
+        return prev;
+      }
+
+      const currentTotal = Object.values(prev).reduce((sum, qty) => sum + qty, 0);
+      if (delta > 0 && currentTotal >= MAX_TOTAL_SERVICE_ITEMS) {
+        showToast(`Maksimal ${MAX_TOTAL_SERVICE_ITEMS} total layanan dalam satu booking.`);
+        return prev;
+      }
+
+      if (nextQty === 0) {
+        const copy = { ...prev };
+        delete copy[serviceId];
+        return copy;
+      }
+
+      return { ...prev, [serviceId]: nextQty };
+    });
+    setSelectedSlot(null);
+  }
 
   const loadBusy = useCallback(
     async (targetDate: string, signal?: AbortSignal) => {
@@ -102,7 +168,7 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
     [shop.slug, showToast]
   );
 
-  // Hanya fetch ulang jadwal sibuk saat tanggal berubah (bukan setiap ganti layanan)
+  // Hanya fetch ulang jadwal sibuk saat tanggal berubah (bukan setiap ubah layanan)
   useEffect(() => {
     if (!date) return;
     const controller = new AbortController();
@@ -111,7 +177,7 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
   }, [date, loadBusy]);
 
   const availableSlots = useMemo<SelectedSlot[] | null>(() => {
-    if (!selectedService || !date) return null;
+    if (selectedItems.length === 0 || !date) return null;
 
     const dow = getLocalDayOfWeek(date);
     if (shop.closedDow.includes(dow)) return [];
@@ -125,7 +191,7 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
 
     if (candidateBarbers.length === 0) return [];
 
-    const durationMs = selectedService.mins * MS_PER_MINUTE;
+    const durationMs = totalMins * MS_PER_MINUTE;
     const nowMs = Date.now();
     const out: SelectedSlot[] = [];
 
@@ -148,14 +214,14 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
     }
 
     return out;
-  }, [selectedService, date, barberId, shop, busySlots]);
+  }, [selectedItems.length, totalMins, date, barberId, shop, busySlots]);
 
   async function handleSubmit() {
     const normalizedPhone = customerPhone.replace(/[\s-]/g, '');
     const trimmedName = customerName.trim();
 
-    if (!selectedService || !selectedSlot) {
-      return showToast('Pilih layanan, tanggal, dan jam.');
+    if (selectedItems.length === 0 || !selectedSlot) {
+      return showToast('Pilih minimal 1 layanan, tanggal, dan jam.');
     }
     if (trimmedName.length < 2) {
       return showToast('Isi nama Anda.');
@@ -173,7 +239,10 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
         body: JSON.stringify({
           shopSlug: shop.slug,
           barberId: selectedSlot.barberId,
-          serviceId: selectedService.id,
+          items: selectedItems.map(item => ({
+            serviceId: item.serviceId,
+            quantity: item.quantity,
+          })),
           cname: trimmedName,
           cwa: normalizedPhone,
           startAt: startAtIso,
@@ -192,7 +261,10 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
 
       setConfirmed({
         code: data.code,
-        serviceName: selectedService.name,
+        serviceName: data.booking?.serviceName || formatServiceSummary(selectedItems),
+        priceAtBooking: data.booking?.priceAtBooking ?? totalPrice,
+        minsAtBooking: data.booking?.minsAtBooking ?? totalMins,
+        items: data.booking?.items || selectedItems,
         startAtIso,
         customerName: trimmedName,
       });
@@ -206,19 +278,35 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
   if (confirmed) {
     const tglStr = formatFullDateInTimezone(confirmed.startAtIso, shop.timezone);
     const jamStr = formatTimeInTimezone(confirmed.startAtIso, shop.timezone);
-    const confirmText = `Halo, saya ${confirmed.customerName} sudah booking ${confirmed.serviceName} pada ${tglStr} jam ${jamStr}. Kode booking ${confirmed.code}.`;
+    const confirmText = `Halo, saya ${confirmed.customerName} sudah booking ${confirmed.serviceName} pada ${tglStr} jam ${jamStr} (total ${formatRupiah(confirmed.priceAtBooking)}, ${confirmed.minsAtBooking} menit). Kode booking ${confirmed.code}.`;
 
     return (
       <>
         <h2>Booking berhasil</h2>
         <div className="card">
           <b>{shop.name}</b>
-          <br />
-          {confirmed.serviceName}
-          <br />
-          {tglStr}, jam {jamStr}
-          <br />
-          Kode booking: <b>{confirmed.code}</b>
+          <ul className="item-breakdown">
+            {confirmed.items.map(item => (
+              <li key={item.serviceId}>
+                <span>
+                  {item.quantity > 1 ? `${item.quantity}× ` : ''}
+                  {item.serviceName}
+                </span>
+                <span className="item-breakdown-meta">
+                  {formatRupiah(item.unitPrice * item.quantity)} · {item.unitMins * item.quantity} mnt
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="booking-summary-total">
+            <span>Total ({confirmed.minsAtBooking} menit)</span>
+            <span>{formatRupiah(confirmed.priceAtBooking)}</span>
+          </div>
+          <p className="muted" style={{ margin: '10px 0 0' }}>
+            {tglStr}, jam {jamStr}
+            <br />
+            Kode booking: <b style={{ color: 'var(--color-text)' }}>{confirmed.code}</b>
+          </p>
         </div>
         <p className="muted">Simpan kode ini untuk melihat atau membatalkan booking.</p>
         <div className="row">
@@ -255,29 +343,86 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
     <>
       <h2>{shop.name}</h2>
       <p className="muted">
-        Booking online. Pilih layanan, kapster, lalu jam yang masih kosong.
+        Booking online. Tambah satu atau beberapa layanan, pilih kapster, lalu pilih jam kosong.
       </p>
 
       <h3 className="step-heading">
         <span className="step-num">1</span> Layanan
       </h3>
-      {shop.services.map(svc => (
-        <button
-          key={svc.id}
-          type="button"
-          className={`option-btn ${selectedServiceId === svc.id ? 'is-active' : ''}`}
-          onClick={() => {
-            setSelectedServiceId(svc.id);
-            setSelectedSlot(null);
-          }}
-        >
-          <b>{svc.name}</b>
-          <br />
-          <span className="muted">
-            {formatRupiah(svc.price)}, {svc.mins} menit
-          </span>
-        </button>
-      ))}
+      {shop.services.map(svc => {
+        const qty = serviceQuantities[svc.id] || 0;
+        const isSelected = qty > 0;
+        const disableAdd =
+          submitting || qty >= MAX_QTY_PER_SERVICE || totalQty >= MAX_TOTAL_SERVICE_ITEMS;
+
+        return (
+          <div
+            key={svc.id}
+            className={`service-picker-card ${isSelected ? 'is-active' : ''}`}
+          >
+            <div className="service-picker-info">
+              <b>{svc.name}</b>
+              <span className="service-picker-meta">
+                {formatRupiah(svc.price)}, {svc.mins} menit
+              </span>
+              {qty >= 2 && (
+                <span className="service-subtotal">
+                  {qty}× = {formatRupiah(svc.price * qty)} · {svc.mins * qty} mnt
+                </span>
+              )}
+            </div>
+            <div className="qty-stepper" aria-label={`Jumlah ${svc.name}`}>
+              <button
+                type="button"
+                className="ghost qty-btn"
+                aria-label={`Kurangi ${svc.name}`}
+                disabled={submitting || qty === 0}
+                onClick={() => updateServiceQty(svc.id, -1)}
+              >
+                −
+              </button>
+              <span className="qty-value" aria-live="polite">
+                {qty}
+              </span>
+              <button
+                type="button"
+                className="qty-btn"
+                aria-label={`Tambah ${svc.name}`}
+                disabled={disableAdd}
+                onClick={() => updateServiceQty(svc.id, 1)}
+              >
+                +
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
+      {selectedItems.length > 0 && (
+        <div className="booking-summary" aria-live="polite">
+          <div className="booking-summary-head">
+            <span>Layanan dipilih</span>
+            <span>{totalQty} layanan</span>
+          </div>
+          <ul className="item-breakdown">
+            {selectedItems.map(item => (
+              <li key={item.serviceId}>
+                <span>
+                  {item.quantity > 1 ? `${item.quantity}× ` : ''}
+                  {item.serviceName}
+                </span>
+                <span className="item-breakdown-meta">
+                  {formatRupiah(item.unitPrice * item.quantity)} · {item.unitMins * item.quantity} mnt
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="booking-summary-total">
+            <span>Total ({totalMins} menit)</span>
+            <span>{formatRupiah(totalPrice)}</span>
+          </div>
+        </div>
+      )}
 
       <h3 className="step-heading">
         <span className="step-num">2</span> Kapster
@@ -310,7 +455,9 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
         onChange={e => setDate(e.target.value)}
       />
 
-      {!selectedService && date && <p className="muted">Pilih layanan dulu.</p>}
+      {selectedItems.length === 0 && date && (
+        <p className="muted">Pilih minimal 1 layanan dulu.</p>
+      )}
       {loadingSlots && <p className="muted">Memuat jam kosong...</p>}
       {!loadingSlots && availableSlots && (
         availableSlots.length > 0 ? (
@@ -327,7 +474,10 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
             ))}
           </div>
         ) : (
-          <p className="muted">Tidak ada jam kosong di tanggal ini. Coba tanggal lain.</p>
+          <p className="muted">
+            Tidak ada jam kosong di tanggal ini untuk durasi {totalMins} menit. Coba tanggal lain
+            atau kurangi layanan.
+          </p>
         )
       )}
 
@@ -365,7 +515,11 @@ export default function BookingFlow({ shop }: { shop: PublicShopData }) {
         />
       </label>
       <button type="button" onClick={handleSubmit} disabled={submitting}>
-        {submitting ? 'Memproses booking...' : 'Booking sekarang'}
+        {submitting
+          ? 'Memproses booking...'
+          : selectedItems.length > 0
+            ? `Booking sekarang · ${formatRupiah(totalPrice)}`
+            : 'Booking sekarang'}
       </button>
     </>
   );

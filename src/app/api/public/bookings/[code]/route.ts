@@ -19,6 +19,15 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       status: true,
       barber: { select: { name: true } },
       shop: { select: { name: true, slug: true, wa: true, timezone: true, cancelH: true } },
+      items: {
+        orderBy: { serviceName: 'asc' },
+        select: {
+          serviceName: true,
+          unitPrice: true,
+          unitMins: true,
+          quantity: true,
+        },
+      },
     },
   });
 
